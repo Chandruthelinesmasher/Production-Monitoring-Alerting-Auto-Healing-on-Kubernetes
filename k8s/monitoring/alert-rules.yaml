@@ -1,0 +1,66 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sre-app-alerts
+  namespace: app
+  labels:
+    app: sre-app
+    release: monitoring  # Must match the Helm release so Prometheus Operator loads the rules
+spec:
+  groups:
+    - name: sre-app
+      rules:
+        - alert: SreAppDown
+          expr: absent(up{namespace="app", job="sre-app-service"} == 1)
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: No sre-app pod is being scraped successfully
+            description: Prometheus has had no healthy sre-app target for 2 minutes.
+            runbook: docs/RUNBOOK.md#sreappdown
+
+        - alert: SreAppHighErrorRate
+          expr: |
+            sum(rate(http_requests_by_status{namespace="app", status=~"5.."}[5m]))
+              /
+            sum(rate(http_requests_total{namespace="app", job="sre-app-service"}[5m])) > 0.05
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: More than 5% of sre-app requests are failing
+            description: 'Current 5xx ratio: {{ $value | humanizePercentage }}.'
+            runbook: docs/RUNBOOK.md#sreapphigherrorrate
+
+        - alert: SreAppHighLatency
+          expr: max(http_request_duration_seconds{namespace="app", job="sre-app-service", quantile="0.95"}) > 0.5
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: sre-app p95 latency is above 500ms
+            description: 'Slowest pod p95: {{ $value | humanizeDuration }}.'
+            runbook: docs/RUNBOOK.md#sreapphighlatency
+
+        - alert: SreAppPodRestarting
+          expr: increase(kube_pod_container_status_restarts_total{namespace="app", container="sre-app"}[15m]) > 2
+          labels:
+            severity: warning
+          annotations:
+            summary: Pod {{ $labels.pod }} is restarting repeatedly
+            description: More than 2 restarts in 15 minutes. Auto-healing is not fixing the cause.
+            runbook: docs/RUNBOOK.md#sreapppodrestarting
+
+        - alert: SreAppHpaAtMax
+          expr: |
+            kube_horizontalpodautoscaler_status_current_replicas{namespace="app", horizontalpodautoscaler="sre-app-hpa"}
+              >=
+            kube_horizontalpodautoscaler_spec_max_replicas{namespace="app", horizontalpodautoscaler="sre-app-hpa"}
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: sre-app has been at its maximum replica count for 10 minutes
+            description: The autoscaler cannot add more pods if load keeps rising.
+            runbook: docs/RUNBOOK.md#sreapphpaatmax

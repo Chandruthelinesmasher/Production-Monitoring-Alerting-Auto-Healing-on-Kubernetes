@@ -1,8 +1,12 @@
+# Base Alertmanager config. Alerts are visible in the Alertmanager UI but are not
+# sent anywhere. alertmanager-slack-values.yaml adds Slack notifications.
 alertmanager:
   config:
     global:
       resolve_timeout: 5m
     route:
       receiver: default-receiver
+      group_by: ["alertname", "namespace"]
     receivers:
-    - name: default-receiver
+      - name: default-receiver
+      - name: "null"  # Required: the chart's default Watchdog route points here

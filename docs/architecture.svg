@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#334155"/></marker></defs>
+<rect width="1600" height="1000" fill="#ffffff"/>
+<text x="800" y="58" font-size="32" font-weight="700" fill="#0f172a" text-anchor="middle">Production Monitoring, Alerting &amp; Auto-Healing on Kubernetes</text>
+<rect x="40" y="100" width="300" height="370" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" />
+<text x="60" y="135" font-size="21" font-weight="700" fill="#0f172a" text-anchor="start">GitHub Actions</text>
+<text x="60" y="160" font-size="15" font-weight="400" fill="#334155" text-anchor="start">CI/CD pipeline, started manually</text>
+<rect x="60" y="185" width="260" height="68" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2" />
+<text x="190.0" y="215.0" font-size="19" font-weight="600" fill="#0f172a" text-anchor="middle">1. Terraform</text>
+<text x="190.0" y="239.0" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">provisions infrastructure</text>
+<rect x="60" y="279" width="260" height="68" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2" />
+<text x="190.0" y="309.0" font-size="19" font-weight="600" fill="#0f172a" text-anchor="middle">2. Build and push</text>
+<text x="190.0" y="333.0" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">Docker image</text>
+<rect x="60" y="373" width="260" height="68" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2" />
+<text x="190.0" y="403.0" font-size="19" font-weight="600" fill="#0f172a" text-anchor="middle">3. Deploy</text>
+<text x="190.0" y="427.0" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">app and monitoring stack</text>
+<line x1="190" y1="253" x2="190" y2="276" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" />
+<line x1="190" y1="347" x2="190" y2="370" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" />
+<rect x="420" y="100" width="930" height="860" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="2" />
+<text x="450" y="135" font-size="21" font-weight="700" fill="#0f172a" text-anchor="start">Azure resource group</text>
+<rect x="450" y="375" width="870" height="555" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" />
+<text x="480" y="408" font-size="21" font-weight="700" fill="#0f172a" text-anchor="start">Azure Kubernetes Service (AKS)</text>
+<rect x="480" y="430" width="810" height="270" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="500" y="460" font-size="16" font-weight="600" fill="#334155" text-anchor="start">Namespace: app</text>
+<rect x="480" y="735" width="810" height="170" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="500" y="765" font-size="16" font-weight="600" fill="#334155" text-anchor="start">Namespace: monitoring</text>
+<rect x="740" y="250" width="290" height="80" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+<text x="885.0" y="286.0" font-size="19" font-weight="600" fill="#0f172a" text-anchor="middle">Azure Container Registry</text>
+<text x="885.0" y="310.0" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">stores app images</text>
+<rect x="510" y="480" width="180" height="72" rx="12" fill="#ffffff" stroke="#16a34a" stroke-width="2" />
+<text x="600.0" y="512.0" font-size="19" font-weight="600" fill="#0f172a" text-anchor="middle">HPA</text>
+<text x="600.0" y="536.0" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">scales on CPU</text>
+<rect x="510" y="585" width="180" height="72" rx="12" fill="#ffffff" stroke="#16a34a" stroke-width="2" />
+<text x="600.0" y="617.0" font-size="19" font-weight="600" fill="#0f172a" text-anchor="middle">Kubernetes</text>
+<text x="600.0" y="641.0" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">restarts failed pods</text>
+<rect x="740" y="480" width="290" height="177" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+<text x="885" y="515" font-size="19" font-weight="600" fill="#0f172a" text-anchor="middle">sre-app pods</text>
+<text x="885" y="539" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">Node.js, 2 to 6 replicas</text>
+<rect x="767" y="570" width="31" height="31" rx="6" fill="#2563eb" stroke="#2563eb" stroke-width="2" />
+<rect x="808" y="570" width="31" height="31" rx="6" fill="#2563eb" stroke="#2563eb" stroke-width="2" />
+<rect x="849" y="570" width="31" height="31" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="890" y="570" width="31" height="31" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="931" y="570" width="31" height="31" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="972" y="570" width="31" height="31" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="885" y="632" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">/live  /ready  /metrics</text>
+<rect x="1095" y="532" width="170" height="72" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+<text x="1180.0" y="564.0" font-size="19" font-weight="600" fill="#0f172a" text-anchor="middle">Load balancer</text>
+<text x="1180.0" y="588.0" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">port 80</text>
+<rect x="1410" y="532" width="150" height="72" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+<text x="1485.0" y="564.0" font-size="19" font-weight="600" fill="#0f172a" text-anchor="middle">Users</text>
+<text x="1485.0" y="588.0" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">web traffic</text>
+<rect x="510" y="785" width="180" height="80" rx="12" fill="#ffffff" stroke="#ea580c" stroke-width="2" />
+<text x="600.0" y="821.0" font-size="19" font-weight="600" fill="#0f172a" text-anchor="middle">Grafana</text>
+<text x="600.0" y="845.0" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">dashboards</text>
+<rect x="740" y="785" width="290" height="80" rx="12" fill="#ffffff" stroke="#ea580c" stroke-width="2" />
+<text x="885.0" y="821.0" font-size="19" font-weight="600" fill="#0f172a" text-anchor="middle">Prometheus</text>
+<text x="885.0" y="845.0" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">metrics and alert rules</text>
+<rect x="1095" y="785" width="170" height="80" rx="12" fill="#ffffff" stroke="#ea580c" stroke-width="2" />
+<text x="1180.0" y="821.0" font-size="19" font-weight="600" fill="#0f172a" text-anchor="middle">Alertmanager</text>
+<text x="1180.0" y="845.0" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">routes alerts</text>
+<rect x="1410" y="785" width="150" height="80" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+<text x="1485.0" y="821.0" font-size="19" font-weight="600" fill="#0f172a" text-anchor="middle">Slack</text>
+<text x="1485.0" y="845.0" font-size="15" font-weight="400" fill="#475569" text-anchor="middle">optional</text>
+<line x1="320" y1="219" x2="417" y2="219" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" />
+<text x="349" y="207" font-size="15" font-weight="400" fill="#334155" text-anchor="start">creates</text>
+<line x1="320" y1="313" x2="737" y2="313" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" />
+<text x="450" y="301" font-size="15" font-weight="400" fill="#334155" text-anchor="start">pushes image</text>
+<line x1="320" y1="407" x2="447" y2="407" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" />
+<text x="349" y="395" font-size="15" font-weight="400" fill="#334155" text-anchor="start">deploys</text>
+<line x1="885" y1="330" x2="885" y2="477" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" />
+<text x="897" y="357" font-size="15" font-weight="400" fill="#334155" text-anchor="start">pulls image</text>
+<line x1="690" y1="516" x2="737" y2="516" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" />
+<line x1="690" y1="621" x2="737" y2="621" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" />
+<line x1="1410" y1="568" x2="1268" y2="568" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" />
+<line x1="1095" y1="568" x2="1033" y2="568" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" />
+<line x1="885" y1="785" x2="885" y2="660" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" />
+<text x="897" y="723" font-size="15" font-weight="400" fill="#334155" text-anchor="start">scrapes /metrics</text>
+<line x1="690" y1="825" x2="737" y2="825" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" />
+<text x="713" y="812" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">queries</text>
+<line x1="1030" y1="825" x2="1092" y2="825" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" />
+<text x="1061" y="812" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">alerts</text>
+<line x1="1265" y1="825" x2="1407" y2="825" stroke="#334155" stroke-width="2.5" marker-end="url(#a)" stroke-dasharray="7 6"/>
+<text x="1380" y="812" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">notifies</text>
+<rect x="40" y="505" width="300" height="455" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" />
+<text x="60" y="540" font-size="21" font-weight="700" fill="#0f172a" text-anchor="start">How it heals</text>
+<text x="60" y="580" font-size="17" font-weight="600" fill="#0f172a" text-anchor="start">Process exits or hangs</text>
+<text x="60" y="604" font-size="16" font-weight="400" fill="#334155" text-anchor="start">Container is restarted</text>
+<text x="60" y="656" font-size="17" font-weight="600" fill="#0f172a" text-anchor="start">Pod is not ready</text>
+<text x="60" y="680" font-size="16" font-weight="400" fill="#334155" text-anchor="start">Traffic goes to other pods</text>
+<text x="60" y="732" font-size="17" font-weight="600" fill="#0f172a" text-anchor="start">Pod or node is lost</text>
+<text x="60" y="756" font-size="16" font-weight="400" fill="#334155" text-anchor="start">A new pod replaces it</text>
+<text x="60" y="808" font-size="17" font-weight="600" fill="#0f172a" text-anchor="start">CPU is high</text>
+<text x="60" y="832" font-size="16" font-weight="400" fill="#334155" text-anchor="start">HPA adds pods, up to 6</text>
+<text x="60" y="884" font-size="17" font-weight="600" fill="#0f172a" text-anchor="start">Nodes are full</text>
+<text x="60" y="908" font-size="16" font-weight="400" fill="#334155" text-anchor="start">AKS adds nodes, up to 5</text>
+</svg>

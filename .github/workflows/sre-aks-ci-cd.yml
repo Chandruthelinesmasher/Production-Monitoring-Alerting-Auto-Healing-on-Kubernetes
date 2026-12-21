@@ -1,8 +1,7 @@
 name: SRE AKS CI/CD Pipeline
 
+# Manual only: a run creates billable Azure resources, so a push must not start one
 on:
-  push:
-    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -13,6 +12,9 @@ env:
 
   # App
   IMAGE_NAME: k8s-sre-monitoring-app
+
+  # Monitoring (kube-prometheus-stack chart)
+  MONITORING_CHART_VERSION: "96.9.1"
 
   # Infra
   LOCATION: eastus2
@@ -231,15 +233,42 @@ jobs:
           kubectl create namespace app --dry-run=client -o yaml | kubectl apply -f -
           kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
 
-      - name: Deploy Monitoring Stack (First)
+      - name: Create Grafana Admin Secret
         run: |
+          # Generated once and kept in the cluster, never in Git or in these logs
+          if ! kubectl get secret grafana-admin -n monitoring &>/dev/null; then
+            kubectl create secret generic grafana-admin -n monitoring \
+              --from-literal=admin-user=admin \
+              --from-literal=admin-password="$(openssl rand -hex 16)"
+          fi
+
+      - name: Deploy Monitoring Stack (First)
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          VALUES=(
+            -f k8s/monitoring/prometheus-values.yaml
+            -f k8s/monitoring/grafana-values.yaml
+            -f k8s/monitoring/alertmanager-values.yaml
+          )
+
+          if [ -n "$SLACK_WEBHOOK_URL" ]; then
+            kubectl create secret generic alertmanager-slack -n monitoring \
+              --from-literal=webhook-url="$SLACK_WEBHOOK_URL" \
+              --dry-run=client -o yaml | kubectl apply -f -
+            VALUES+=(-f k8s/monitoring/alertmanager-slack-values.yaml)
+          else
+            echo "SLACK_WEBHOOK_URL is not set: alerts will only show in the Alertmanager UI"
+          fi
+
           echo "Installing Prometheus Operator and monitoring stack..."
           helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
           helm repo update
-          
+
           helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+            --version "$MONITORING_CHART_VERSION" \
             -n monitoring \
-            --set grafana.adminPassword=admin123 \
+            "${VALUES[@]}" \
             --wait \
             --timeout 10m
           
@@ -253,8 +282,9 @@ jobs:
           echo "Deploying application resources..."
           echo "=========================================="
           
-          # Update image reference
-          sed -i "s|IMAGE_PLACEHOLDER|${{ needs.terraform.outputs.acr_login_server }}/${{ env.IMAGE_NAME }}:latest|g" k8s/app/deployment.yaml
+          # Deploy the exact commit. With ":latest" the manifest never changes, so
+          # Kubernetes would not roll out a new build.
+          sed -i "s|IMAGE_PLACEHOLDER|${{ needs.terraform.outputs.acr_login_server }}/${{ env.IMAGE_NAME }}:${{ github.sha }}|g" k8s/app/deployment.yaml
           
           # Apply application manifests
           kubectl apply -f k8s/app -n app
@@ -283,14 +313,15 @@ jobs:
             echo "Note: ACR integration is managed by Terraform and should be configured."
           fi
 
-      - name: Deploy ServiceMonitor
+      - name: Deploy ServiceMonitor and Alert Rules
         run: |
           echo "Deploying ServiceMonitor for metrics scraping..."
           
           # Check if ServiceMonitor CRD exists
           if kubectl get crd servicemonitors.monitoring.coreos.com &>/dev/null; then
             kubectl apply -f k8s/monitoring/servicemonitor.yaml
-            echo "✅ ServiceMonitor deployed successfully"
+            kubectl apply -f k8s/monitoring/alert-rules.yaml
+            echo "✅ ServiceMonitor and alert rules deployed successfully"
           else
             echo "⚠️  ServiceMonitor CRD not found. Skipping ServiceMonitor deployment."
             echo "This usually means Prometheus Operator is not fully installed yet."
@@ -298,9 +329,9 @@ jobs:
 
       - name: Verify Deployment
         run: |
-          echo "Waiting for pods to be ready..."
-          kubectl wait --for=condition=ready pod -l app=sre-app -n app --timeout=300s || {
-            echo "⚠️  Pods failed to become ready. Checking pod status..."
+          echo "Waiting for the rollout to finish..."
+          kubectl rollout status deployment/sre-app -n app --timeout=300s || {
+            echo "⚠️  Rollout did not complete. Checking pod status..."
             kubectl get pods -n app
             echo ""
             echo "Pod Events:"
@@ -342,8 +373,8 @@ jobs:
           echo "=========================================="
           echo "=== APPLICATION LOAD BALANCER IP ==="
           echo "=========================================="
-          APP_IP=$(kubectl get svc sre-app-service -n app -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || echo "pending")
-          if [ "$APP_IP" != "pending" ]; then
+          APP_IP=$(kubectl get svc sre-app-service -n app -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)
+          if [ -n "$APP_IP" ]; then
             echo "Application URL: http://$APP_IP"
           else
             echo "LoadBalancer IP not yet assigned (this may take a few minutes)"
@@ -351,24 +382,9 @@ jobs:
           
           echo ""
           echo "=========================================="
-          echo "=== GRAFANA ACCESS ==="
+          echo "=== MONITORING ACCESS (cluster-internal) ==="
           echo "=========================================="
-          GRAFANA_IP=$(kubectl get svc monitoring-grafana -n monitoring -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || echo "pending")
-          if [ "$GRAFANA_IP" != "pending" ]; then
-            echo "Grafana URL: http://$GRAFANA_IP"
-            echo "Username: admin"
-            echo "Password: admin123"
-          else
-            echo "Grafana LoadBalancer IP pending..."
-          fi
-          
-          echo ""
-          echo "=========================================="
-          echo "=== PROMETHEUS ACCESS ==="
-          echo "=========================================="
-          PROM_IP=$(kubectl get svc monitoring-kube-prometheus-prometheus -n monitoring -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || echo "pending")
-          if [ "$PROM_IP" != "pending" ]; then
-            echo "Prometheus URL: http://$PROM_IP:9090"
-          else
-            echo "Prometheus LoadBalancer IP pending..."
-          fi
+          echo "Grafana:      kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80"
+          echo "Prometheus:   kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090"
+          echo "Alertmanager: kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-alertmanager 9093"
+          echo "The Grafana password is in the grafana-admin secret; see docs/RUNBOOK.md"

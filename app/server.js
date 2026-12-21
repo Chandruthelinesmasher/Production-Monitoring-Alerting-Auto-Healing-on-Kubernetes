@@ -23,6 +23,21 @@ const CONFIG = {
   PUBLIC_DIR: path.join(__dirname, 'public'), // Static files directory
 };
 
+// Probe and scrape endpoints. These must keep answering while the app is rate
+// limiting or the circuit breaker is open; otherwise Kubernetes restarts healthy
+// pods under load and Prometheus loses its data during an incident.
+const OPERATIONAL_ENDPOINTS = new Set(['/health', '/ready', '/live', '/metrics']);
+
+// Known routes, used as metric labels. Anything else is reported as "other" so
+// arbitrary URLs cannot create unlimited time series or break the metrics format.
+const KNOWN_ENDPOINTS = new Set([
+  ...OPERATIONAL_ENDPOINTS, '/', '/index.html', '/info', '/debug', '/error',
+]);
+
+function endpointLabel(url) {
+  return KNOWN_ENDPOINTS.has(url) ? url : 'other';
+}
+
 // Logger utility
 class Logger {
   constructor(level = 'info') {
@@ -393,10 +408,12 @@ const server = http.createServer(async (req, res) => {
   
   requestLogger(req, startTime, requestId);
 
+  const isOperational = OPERATIONAL_ENDPOINTS.has(req.url);
+
   const clientId = req.socket.remoteAddress;
-  if (!rateLimiter.isAllowed(clientId)) {
+  if (!isOperational && !rateLimiter.isAllowed(clientId)) {
     const duration = Date.now() - startTime;
-    metricsCollector.recordRequest(duration, 429, req.url);
+    metricsCollector.recordRequest(duration, 429, endpointLabel(req.url));
     res.writeHead(429, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
       error: 'Too Many Requests',
@@ -407,9 +424,9 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (!circuitBreaker.canExecute()) {
+  if (!isOperational && !circuitBreaker.canExecute()) {
     const duration = Date.now() - startTime;
-    metricsCollector.recordRequest(duration, 503, req.url);
+    metricsCollector.recordRequest(duration, 503, endpointLabel(req.url));
     res.writeHead(503, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
       error: 'Service Unavailable',
@@ -422,9 +439,10 @@ const server = http.createServer(async (req, res) => {
 
   try {
     await handleRequest(req, res, requestId);
-    circuitBreaker.recordSuccess();
+    // A passing probe says nothing about user traffic, so it must not close the breaker
+    if (!isOperational) circuitBreaker.recordSuccess();
   } catch (error) {
-    circuitBreaker.recordFailure();
+    if (!isOperational) circuitBreaker.recordFailure();
     logger.error('Request handler error', {
       requestId,
       error: error.message,
@@ -442,7 +460,7 @@ const server = http.createServer(async (req, res) => {
   } finally {
     const duration = Date.now() - startTime;
     const statusCode = res.statusCode || 500;
-    metricsCollector.recordRequest(duration, statusCode, req.url);
+    metricsCollector.recordRequest(duration, statusCode, endpointLabel(req.url));
     responseLogger(req, res, startTime, requestId, statusCode);
   }
 });

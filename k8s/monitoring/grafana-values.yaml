@@ -1,0 +1,6 @@
+# The pipeline creates this secret with a random password on first deploy.
+grafana:
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
